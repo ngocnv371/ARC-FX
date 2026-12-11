@@ -7,7 +7,7 @@ rem   --filter=skill           start with the list narrowed (commas for several 
 rem   --speed=0.25             start slowed down (1, 0.5, 0.25, 0.1, 0.05; - and + change it)
 rem   --shot=dir [--only=a,b]  save dir\<effect>.png for each effect (or just those) and quit;
 rem                            the window opens minimised and never takes focus
-rem Needs a Godot 4.7 .NET (mono) editor: GODOT, else the newest under D:\installed or C:\installed.
+rem Needs a Godot 4.8 .NET (mono) editor: GODOT, else the newest under D:\installed or C:\installed.
 rem Set GALLERY_NOBUILD=1 to skip the C# build.
 if defined GODOT goto :found
 for %%D in ("D:\installed" "C:\installed" "%ProgramFiles%\Godot" "%LOCALAPPDATA%\Godot") do (
@@ -16,7 +16,7 @@ for %%D in ("D:\installed" "C:\installed" "%ProgramFiles%\Godot" "%LOCALAPPDATA%
 )
 :found
 if not exist "%GODOT%" (
-    echo Godot 4 .NET not found. Set GODOT to your Godot 4.7 mono executable.
+    echo Godot 4 .NET not found. Set GODOT to your Godot 4.8 mono executable.
     exit /b 1
 )
 

@@ -91,7 +91,7 @@ starts that way. Under the box, premade filters are a click away: one row of ele
 kinds (melee, projectile, area, buff, movement...) and one of sources (skills or not, shrines,
 sigils). One from each row combines; clicking a lit one takes it off. The selected effect's card
 along the bottom shows its name, description, tags (click one to filter by it) and call. Each skill shows its theme (blade, earth, fire, frost, storm, water, nature, arcane,
-holy, shadow, buff; `FxSkillThemes.Of`) beside its name. It needs a Godot 4.7 .NET editor (`GODOT`, or the newest under `D:\installed`).
+holy, shadow, buff; `FxSkillThemes.Of`) beside its name. It needs a Godot 4.8 .NET editor (`GODOT`, or the newest under `D:\installed`).
 
 The gallery is its own Godot project. It sees the library at `res://addons/arc_fx` through a
 junction to this folder that `run.cmd` makes (git can't hold one); the game ignores the gallery

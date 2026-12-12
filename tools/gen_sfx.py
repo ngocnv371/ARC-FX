@@ -3,7 +3,7 @@
 Built from noise, sines and filters with numpy and scipy only; the same seed always gives the same
 file. Many recipes are ARC Dungeons' (D:\\dev\\ARC-Dungeons\\tools\\gen_sfx.py), the rest are made
 here. The .ogg sounds beside them are CC0 recordings and Rogue Guys' sounds (audio/CREDITS.md).
-FxSounds.cs says which effect plays which.
+fx_sounds.gd says which effect plays which.
 
     python tools/gen_sfx.py                  # every sound
     python tools/gen_sfx.py boom hit_fire    # just these

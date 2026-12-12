@@ -12,49 +12,54 @@ it calls the effect for the look and does its own hits, timed by `FxTiming` wher
 
 Every effect the game calls plays its own sound: a skill as it is cast and again as it lands, a
 meteor's rush and then its blast. Sounds are shared, not one per effect: every fire spell leaves
-the hand the same way, every blade skill swings and chops (`FxSounds.cs` says which plays which).
+the hand the same way, every blade skill swings and chops (`fx_sounds.gd` says which plays which).
 What an effect spawns as part of itself stays quiet, so one call is one sound, or a cast and a hit.
 
-```csharp
-Fx.Explosion(at, radius: 3f, FxElement.Fire);
-Fx.Patch(at, 3f, life: 4f, FxElement.Poison);
-Fx.Aura(hero, 3.5f, keep: 1f, FxElement.Frost);     // renew it each time the aura ticks
-Fx.Sigil(hero, FxSigil.Haste, 1.6f, keep: 1f);      // the disc at their feet that says what it does
-Fx.Sigil(hero, FxSigil.Fire, 1.4f, keep: 1f, FxSigilLook.Ring);  // several auras: one ring, a badge each
-Fx.Lightning([(at + Vector3.Up * 12f, at)], 0.2f, tendrils: 12, thickness: 0.6f);  // a strike from the sky
-Fx.Arc(hero.Position, foe.Position, burst: 1.6f);   // one jump of chain lightning; the next FxTiming.ArcLeap later
-Fx.BladeVortex(hero, stacks, 1.6f, keep: 1f, FxElement.Fire);  // renew each cast; blood for physical
-Fx.Nova(hero.Position, 6f);                         // hit with FxTiming.NovaFront(age, 6f)
-Fx.Meteor(at, 3f);                                  // lands after FxTiming.MeteorFall
-Fx.Bladefall(at, 4f);                               // spectral swords land over FxTiming.BladefallSpread
-Fx.Skill(FxSkill.CrimsonSlash, hero.Position, facing, 3f);  // lands after FxTiming.SkillHit(skill)
-Fx.Skill(FxSkill.FrostLance, from, to - from, 3f);         // dashes, throws and beams: facing is the whole way
-var shrine = Fx.Shrine(at, FxSigil.Haste);          // stands, glowing, until taken or stopped
-shrine.Take(hero, boon: 10f);                       // its light reaches them after FxTiming.ShrineReach
-var barrier = Fx.Barrier(hero, 1.4f, life: 5f, FxTheme.Of(FxElement.Spirit));
-barrier.Hit(attacker.Position);                     // ripples where the blow lands
+```gdscript
+Fx.explosion(at, 3.0, FxElement.FIRE)
+Fx.patch(at, 3.0, 4.0, FxElement.POISON)
+Fx.aura(hero, 3.5, 1.0, FxElement.FROST)            # renew it each time the aura ticks
+Fx.sigil(hero, FxSigil.HASTE, 1.6, 1.0)             # the disc at their feet that says what it does
+Fx.sigil(hero, FxSigil.FIRE, 1.4, 1.0, FxSigilLook.RING)  # several auras: one ring, a badge each
+Fx.lightning([[at + Vector3.UP * 12.0, at]], 0.2, 12, 0.6)  # a strike from the sky
+Fx.arc(hero.position, foe.position, 1.6)            # one jump of chain lightning; the next FxTiming.ARC_LEAP later
+Fx.blade_vortex_of(hero, stacks, 1.6, 1.0, FxElement.FIRE)  # renew each cast; blood for physical
+Fx.nova(hero.position, 6.0)                         # hit with FxTiming.nova_front(age, 6.0)
+Fx.meteor(at, 3.0)                                  # lands after FxTiming.METEOR_FALL
+Fx.bladefall(at, 4.0)                               # spectral swords land over FxTiming.BLADEFALL_SPREAD
+Fx.skill(FxSkill.CRIMSON_SLASH, hero.position, facing, 3.0)  # lands after FxTiming.skill_hit(skill)
+Fx.skill(FxSkill.FROST_LANCE, from, to - from, 3.0)         # dashes, throws and beams: facing is the whole way
+var shrine := Fx.shrine(at, FxSigil.HASTE)          # stands, glowing, until taken or stopped
+shrine.take(hero, 10.0)                             # its light reaches them after FxTiming.SHRINE_REACH
+var barrier := Fx.barrier(hero, 1.4, 5.0, FxTheme.of(FxElement.SPIRIT))
+barrier.hit(attacker.position)                      # ripples where the blow lands
 
-var shot = Fx.Shot(FxShotLook.Fireball);            // the game flies it:
-shot.Place(position, velocity);                     //   every frame
-shot.Release();                                     //   when it lands
+var shot := Fx.shot(FxShotLook.FIREBALL)            # the game flies it:
+shot.place(position, velocity)                      #   every frame
+shot.release()                                      #   when it lands
 ```
+
+It is GDScript (Godot 4.8): every type is a global `class_name`, so there is nothing to import.
+Enums are plain ints in their own classes (`FxElement.FIRE`, `FxSkill.EYE_OF_THE_STORM`), each with
+`VALUES` and `name_of(value)`. Where one call takes either an element or a colour
+(`explosion`, `patch`, `aura`), pass an `FxElement` or a `Color`.
 
 ## Setting up
 
-Mount this repo at `addons/arc_fx/` (the shaders find each other by relative path, and C# finds
-them through `FxShaders.Root`). Add one `FxWorld` node to the scene. By default it ticks itself;
-a game with its own clock (hit-stop, slow motion) sets `AutoTick = false` and calls `Tick(dt)`.
+Mount this repo at `addons/arc_fx/` (the shaders find each other by relative path, and the
+scripts find them through `FxShaders.ROOT`). Add one `FxWorld` node to the scene. By default it ticks itself;
+a game with its own clock (hit-stop, slow motion) sets `auto_tick = false` and calls `tick(dt)`.
 
 Optional hooks, set once at startup:
 
 | Hook | What for | Left unset |
 |---|---|---|
-| `Fx.Lighting` (`IFxLighting`) | Pools of light the game's unlit shaders add (fire lights the grass) | Effects still look right, they just don't light the ground |
-| `FxModels.Arrow`, `.Axe`, `.Shield`, `.Hammer`, `.RockSpike` | The props a few looks are built round (the library ships no art) | Built-in props for the shield, hammer and rock spike (a heater shield, a war maul, a jagged crag), plain shapes for the rest; all read the same from the game camera |
-| `FxTheme.Colors` | Retinting an element | The ARC palette (leave it, for consistency) |
-| `FxSounds.On`, `.Bus`, `.VolumeDb` | Silencing the effects (a game with sounds of its own for them), the bus they play on, their loudness | On, on Master, at 0 dB |
+| `Fx.lighting` (a Callable `(at, reach, color, strength)`) | Pools of light the game's unlit shaders add (fire lights the grass) | Effects still look right, they just don't light the ground |
+| `FxModels.arrow`, `.axe`, `.shield`, `.hammer`, `.rock_spike` (Callables returning a fresh Node3D) | The props a few looks are built round (the library ships no art) | Built-in props for the shield, hammer and rock spike (a heater shield, a war maul, a jagged crag), plain shapes for the rest; all read the same from the game camera |
+| `FxTheme.colors` | Retinting an element | The ARC palette (leave it, for consistency) |
+| `FxSounds.on`, `.bus`, `.volume_db` | Silencing the effects (a game with sounds of its own for them), the bus they play on, their loudness | On, on Master, at 0 dB |
 
-`Fx.Sound(FxSound.Boom, at)` plays one of the effects' sounds for something the game draws itself.
+`Fx.sound(FxSound.BOOM, at)` plays one of the effects' sounds for something the game draws itself.
 
 `FxPuffs` (death puffs) and `FxShaft` (a standing column of light) are nodes the game owns and
 places itself.
@@ -63,12 +68,12 @@ places itself.
 
 | Path | Contents |
 |---|---|
-| `Fx.cs` | The front door: every effect as one static call |
-| `FxWorld.cs` | The node that holds and ticks effects |
-| `FxTiming.cs` | When unfolding effects reach things (nova front, shield ring radius, Ire windup, an arc's leap, smite fall, meteor fall, bladefall, a shrine's light reaching its taker, rupture speed, when each skill lands) |
-| `FxElement.cs`, `FxLighting.cs`, `FxModels.cs` | Elements and their palette, the lighting and model hooks |
-| `Fx*.cs` | The effects, one family per file; `FxKit.cs` holds what they share and `FxHandle`, the handle most calls return |
-| `FxSounds.cs`, `FxSkillTheme.cs` | What each effect sounds like and the voices that play it; what each skill is made of (blade, fire, holy...), which picks its sounds |
+| `fx.gd` | The front door: every effect as one static call |
+| `fx_world.gd` | The node that holds and ticks effects |
+| `fx_timing.gd` | When unfolding effects reach things (nova front, shield ring radius, Ire windup, an arc's leap, smite fall, meteor fall, bladefall, a shrine's light reaching its taker, rupture speed, when each skill lands) |
+| `fx_element.gd`, `fx_theme.gd`, `fx_models.gd` | Elements and their palette, the model hooks |
+| `fx_*.gd` | The effects, one family per file, and the enums they take (`fx_skill.gd`, `fx_ground.gd`...); `fx_kit.gd` holds what they share, `fx_handle.gd` the handle most calls return. The skills are one class, `fx_skills.gd`, in sections by the sets they were made in (`# ======== The Glory set`...) |
+| `fx_sounds.gd`, `fx_audio.gd`, `fx_skill_themes.gd` | What each effect sounds like and the voices that play it; what each skill is made of (blade, fire, holy...), which picks its sounds |
 | `shaders/` | The `fx_*` shaders; `fx_common.gdshaderinc` and `fx_noise.gdshaderinc` are their shared pieces |
 | `audio/` | The sounds: CC0 recordings and our own synthesised ones (`audio/CREDITS.md`); `tools/gen_sfx.py` makes the `.wav`s |
 | `gallery/` | ARC FX Gallery, a Godot app that plays every effect with the call that makes it |
@@ -80,10 +85,10 @@ places itself.
 replaying every few seconds, with its call written underneath. Up and Down pick one, Space replays
 it, V switches to a close look, F changes the floor, - and + step the speed down to 0.05× and
 back (P pauses) to follow fast things like arrows, M turns the sound off and on. `run.cmd --shot=dir` saves a picture of each
-effect as it peaks and quits (`--only=explosion_fire,storm_nova` for a few), silently, in a window that never
-takes focus. Every effect carries tags (what it is made of, its shape, what it is for, the weapon
+effect as it peaks and quits (`--only=explosion_fire,storm_nova` for a few), silently, on a hidden desktop of its own
+(`tools/offdesk.py`), so it never takes focus. Every effect carries tags (what it is made of, its shape, what it is for, the weapon
 in it) and a line saying what it looks like, shown over its call; both live in
-`gallery/GalleryMeta.cs`, and the gallery warns on start about an entry without them. The box over
+`gallery/gallery_meta.gd`, and the gallery warns on start about an entry without them. The box over
 the list (/ or Ctrl+F) narrows it to entries matching every word typed, in their name, group, tags
 or description, best matches first: synonyms count (`ice` finds frost, `sword` finds blade), as
 do plurals, `#melee` must be a tag and `-skill` leaves skills out. `run.cmd --filter=sword,-skill`
@@ -91,15 +96,11 @@ starts that way. Under the box, premade filters are a click away: one row of ele
 kinds (melee, projectile, area, buff, movement...) and one of sources (skills or not, shrines,
 sigils). One from each row combines; clicking a lit one takes it off. The selected effect's card
 along the bottom shows its name, description, tags (click one to filter by it) and call. Each skill shows its theme (blade, earth, fire, frost, storm, water, nature, arcane,
-holy, shadow, buff; `FxSkillThemes.Of`) beside its name. It needs a Godot 4.8 .NET editor (`GODOT`, or the newest under `D:\installed`).
+holy, shadow, buff; `FxSkillThemes.of`) beside its name. It needs Godot 4.8, the standard build (`GODOT`, or the newest under `D:\installed`).
 
 The gallery is its own Godot project. It sees the library at `res://addons/arc_fx` through a
 junction to this folder that `run.cmd` makes (git can't hold one); the game ignores the gallery
-folder because it holds a `project.godot` of its own, and a game's `.csproj` should leave it out:
-
-```xml
-<Compile Remove="addons/arc_fx/gallery/**" />
-```
+folder because it holds a `project.godot` of its own.
 
 ## Rules
 

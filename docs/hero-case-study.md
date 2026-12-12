@@ -1,7 +1,7 @@
 # Hero case study: twenty kits, our versions
 
-**Status: built.** All 62 skills below are in the library (`FxSkillsStudy.cs`), called with
-`Fx.Skill(FxSkill.<Name>, ...)`, and in the gallery, where the **Case study** chip (or `#study`)
+**Status: built.** All 62 skills below are in the library (`fx_skills.gd`, the FxSkillsStudy set), called with
+`Fx.skill(FxSkill.<NAME>, ...)`, and in the gallery, where the **Case study** chip (or `#study`)
 lists them. The four new building blocks are `fx_wall`, `fx_ribbon`, the cone and band styles
 of `fx_disc`, and `FxProps.Totem`, `.Trap`, `.Rocket` and `.Lantern`.
 

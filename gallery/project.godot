@@ -10,7 +10,7 @@ config_version=5
 config/name="ARC FX Gallery"
 config/description="Browse the ARC effects library."
 run/main_scene="res://gallery.tscn"
-config/features=PackedStringArray("4.8", "C#", "Mobile")
+config/features=PackedStringArray("4.8", "Mobile")
 boot_splash/bg_color=Color(0.02, 0.015, 0.04, 1)
 boot_splash/show_image=false
 
@@ -22,10 +22,6 @@ window/size/resizable=true
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 window/vsync/vsync_mode=1
-
-[dotnet]
-
-project/assembly_name="ArcFxGallery"
 
 [rendering]
 

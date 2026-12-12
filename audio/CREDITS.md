@@ -1,6 +1,6 @@
 # Audio credits
 
-`FxSounds.cs` plays these: a random take of each, a touch above or below pitch.
+`fx_audio.gd` plays these: a random take of each, a touch above or below pitch.
 
 ## Recordings
 
